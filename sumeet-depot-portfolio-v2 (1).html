@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sumeet Sanjay Rayagoudar — Pharmacovigilance Portfolio Depot</title>
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=cabinet-grotesk@400,500,700,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+@property --cw { syntax: '<length>'; inherits: true; initial-value: 240px; }
+@property --ch { syntax: '<length>'; inherits: true; initial-value: 103px; }
+@property --cd { syntax: '<length>'; inherits: true; initial-value: 96px; }
+
+:root {
+  --ease: cubic-bezier(.55, 0, .25, 1);
+  --pad-x: 48px;
+  --nav-h: 72px;
+  --rail-y: 26px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(180deg, #0f74e0 0%, #1f93f2 55%, #46b8ff 100%);
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* 02 / Navigation Bar */
+.nav {
+  position: relative; z-index: 60; height: var(--nav-h);
+  padding: 0 var(--pad-x);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+}
+.logo-btn {
+  justify-self: start; background: none; border: none; cursor: pointer; padding: 4px 0;
+  display: inline-flex; align-items: center;
+}
+.logo-svg { width: 112px; height: auto; display: block; }
+.nav-links { display: flex; gap: 28px; align-items: center; justify-content: center; }
+.nav-links button {
+  background: none; border: none; color: #e6f3ff; font: 700 15px/1 'Cabinet Grotesk', sans-serif;
+  cursor: pointer; padding: 6px 4px; transition: opacity .2s, transform .2s;
+}
+.nav-links button:hover, .nav-links button:focus-visible { opacity: .82; transform: translateY(-1px); outline: none; }
+.nav-links button:focus-visible { box-shadow: 0 2px 0 #ffd23f; }
+.talk-link {
+  justify-self: end; text-decoration: none; color: #fff;
+  font: 700 16px/1 'Clash Display', sans-serif; letter-spacing: -.01em;
+  padding: 8px 2px; transition: opacity .2s;
+}
+.talk-link:hover { opacity: .85; }
+
+/* Stage */
+.stage {
+  position: relative; z-index: 10;
+  width: 100%; height: calc(100vh - var(--nav-h)); height: calc(100dvh - var(--nav-h));
+  overflow: hidden; perspective: 1400px;
+}
+.depot-line {
+  position: absolute; top: 4px; left: var(--pad-x); z-index: 5;
+  font: 700 11px/1 'Cabinet Grotesk', sans-serif; letter-spacing: .16em; color: #d7ecff;
+  pointer-events: none; text-transform: uppercase;
+}
+.depot-line .hl { color: #ffd23f; }
+.backdrop-word {
+  position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
+  font: 700 clamp(90px, 19vw, 330px)/0.9 'Clash Display', sans-serif;
+  letter-spacing: -.04em; color: #fff; user-select: none; pointer-events: none; z-index: 2;
+  white-space: nowrap;
+}
+
+/* 03 / Rail & Toy Crane Claw */
+.rail {
+  position: absolute; top: var(--rail-y); left: 0; right: 0; height: 16px; z-index: 40;
+  background: linear-gradient(180deg, #ffffff 0%, #e4edf7 65%, #c5d4e5 100%);
+  box-shadow: 0 6px 18px rgba(7, 57, 118, .28); pointer-events: none;
+}
+.rail::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(15,116,224,.18) 0 10px, transparent 10px 18px);
+}
+.crane {
+  position: absolute; top: calc(var(--rail-y) - 9px); left: 50%; z-index: 45;
+  transform: translateX(-50%); pointer-events: none;
+  transition: left .75s var(--ease);
+}
+.carriage {
+  width: 68px; height: 34px; margin: 0 auto; border-radius: 12px; position: relative;
+  background: linear-gradient(180deg, #fff 0%, #eaf1f8 75%, #cfdbe8 100%);
+  box-shadow: 0 6px 14px rgba(10, 50, 100, .28), inset 0 2px 2px #fff;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+}
+.wheel { width: 10px; height: 10px; border-radius: 50%; background: #8fa6c0; box-shadow: inset 0 2px 3px rgba(0,0,0,.25); }
+.rod {
+  width: 10px; height: 40px; margin: -2px auto 0;
+  background: linear-gradient(90deg, #9eb0c4 0%, #ffffff 48%, #8ea1b7 100%);
+  box-shadow: 0 4px 10px rgba(10,50,100,.2);
+  transition: height .56s var(--ease);
+}
+.grip-head {
+  width: 72px; height: 34px; margin: -3px auto 0; border-radius: 12px; position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #e9f0f8 75%, #cad7e6 100%);
+  box-shadow: 0 8px 18px rgba(10, 50, 100, .28), inset 0 2px 2px #fff;
+}
+.fingers {
+  position: absolute; top: 14px; left: 50%; width: var(--span, 260px); height: 0;
+  transform: translateX(-50%); transition: width .85s var(--ease);
+}
+.finger {
+  position: absolute; top: 0; width: 50%; height: 14px;
+  transition: transform .32s cubic-bezier(.34, 1.56, .64, 1);
+}
+.finger.left { left: 0; transform-origin: right center; }
+.finger.right { right: 0; transform-origin: left center; }
+.crane.open .finger.left { transform: rotate(16deg); }
+.crane.open .finger.right { transform: rotate(-16deg); }
+.f-arm {
+  position: absolute; top: 0; left: 0; right: 0; height: 11px; border-radius: 6px;
+  background: linear-gradient(180deg, #fff 0%, #dce6f2 100%);
+  box-shadow: 0 4px 10px rgba(8,44,88,.22);
+}
+.f-claw {
+  position: absolute; top: 4px; width: 12px; height: 42px; border-radius: 6px;
+  background: linear-gradient(90deg, #fff 0%, #d4e0ee 100%);
+  box-shadow: 0 6px 12px rgba(8,44,88,.25);
+}
+.finger.left .f-claw { left: 0; }
+.finger.right .f-claw { right: 0; }
+
+/* 04 / 3D Shipping Containers */
+.pile { position: absolute; inset: 0; z-index: 20; transform-style: preserve-3d; pointer-events: none; }
+.box-wrap {
+  position: absolute; left: 0; top: 0; pointer-events: auto;
+  transform-style: preserve-3d;
+  --cw: 240px; --ch: 103px; --cd: 96px;
+  width: var(--cw); height: var(--ch);
+  transition:
+    transform .85s var(--ease),
+    --cw .85s var(--ease),
+    --ch .85s var(--ease),
+    --cd .85s var(--ease);
+}
+.box-wrap.lifting {
+  transition:
+    transform .95s var(--ease),
+    --cw .95s var(--ease),
+    --ch .95s var(--ease),
+    --cd .95s var(--ease);
+}
+.box-wrap.in-pile:hover { filter: brightness(1.04); }
+.box-lift {
+  width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+  transition: transform .22s ease;
+}
+.box-wrap.in-pile:hover .box-lift,
+.box-wrap.in-pile:focus-within .box-lift { transform: translateY(-10px); }
+
+.box {
+  position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  --ribs: repeating-linear-gradient(90deg,
+    rgba(255,255,255,.14) 0 4px,
+    rgba(0,0,0,.14) 4px 8px,
+    transparent 8px 13px);
+}
+.face {
+  position: absolute; inset: 0; border: 1px solid rgba(0,0,0,.22);
+  background-color: var(--c); background-image: var(--ribs);
+  backface-visibility: hidden;
+}
+.face.back { transform: rotateY(180deg) translateZ(calc(var(--cd) / 2)); background-color: var(--cdark); }
+.face.top {
+  height: var(--cd); top: calc((var(--ch) - var(--cd)) / 2);
+  transform: rotateX(90deg) translateZ(calc(var(--ch) / 2));
+  filter: brightness(1.08);
+}
+.face.bottom {
+  height: var(--cd); top: calc((var(--ch) - var(--cd)) / 2);
+  transform: rotateX(-90deg) translateZ(calc(var(--ch) / 2));
+  background-color: var(--cdark);
+}
+.face.side-l, .face.side-r {
+  width: var(--cd); left: calc((var(--cw) - var(--cd)) / 2);
+  background-color: var(--cdark);
+}
+.face.side-l { transform: rotateY(-90deg) translateZ(calc(var(--cw) / 2)); }
+.face.side-r { transform: rotateY(90deg) translateZ(calc(var(--cw) / 2)); }
+.face.side-l::after, .face.side-r::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+  background: rgba(0,0,0,.28); transform: translateX(-50%);
+}
+
+/* Interior wall */
+.interior {
+  position: absolute; inset: 2px;
+  transform: translateZ(calc(var(--cd) / 2 - 2px));
+  background: #0c1d34 repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 6px, transparent 6px 14px);
+  box-shadow: inset 0 0 28px rgba(0,0,0,.65);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.05em 1.35em; overflow-y: auto;
+  font-size: calc(var(--ch) * 0.068);
+}
+.inner-content {
+  width: 100%; max-width: 96%; text-align: center;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .4s ease .22s, transform .4s ease .22s;
+}
+.box-wrap.doors-open .inner-content { opacity: 1; transform: translateY(0); }
+
+.kicker {
+  font: 800 .78em/1 'Cabinet Grotesk', sans-serif; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--accent-light, var(--c)); margin-bottom: .45em;
+}
+.inner-h {
+  font: 700 1.95em/1.02 'Clash Display', sans-serif; color: #fff;
+  margin-bottom: .45em; outline: none;
+}
+.inner-h em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--accent-light, var(--c)); font-size: 1.12em;
+}
+.inner-p {
+  font: 400 .96em/1.45 'Cabinet Grotesk', sans-serif; color: #d8e5f5;
+  max-width: 44ch; margin: 0 auto;
+}
+.work-list, .proc-list {
+  list-style: none; text-align: left; max-width: 44ch; margin: .35em auto 0;
+  display: grid; gap: .38em; font-size: .88em;
+}
+.work-list li, .proc-list li {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: .5em; padding: .42em .7em; color: #e2ecf8;
+  display: flex; justify-content: space-between; align-items: center; gap: .6em;
+}
+.work-list button {
+  background: none; border: none; color: #fff; font: inherit; text-align: left;
+  cursor: pointer; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: .5em;
+}
+.work-list button:hover { color: #ffd23f; }
+.work-sub { color: #a7bed9; font-weight: 400; font-size: .92em; }
+.work-actions {
+  margin-top: .65em; display: flex; flex-wrap: wrap; gap: .5em; justify-content: center;
+}
+.cta-pill {
+  display: inline-flex; align-items: center; gap: .35em;
+  padding: .48em 1.05em; border-radius: 999px; border: none; cursor: pointer;
+  background: var(--c); color: #fff; text-decoration: none;
+  font: 700 .85em/1 'Cabinet Grotesk', sans-serif;
+  transition: transform .15s, filter .15s;
+}
+.cta-pill.secondary { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); }
+.cta-pill:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.chips {
+  display: flex; flex-wrap: wrap; gap: .42em; justify-content: center;
+  max-width: 44ch; margin: .4em auto 0;
+}
+.chip {
+  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.18);
+  padding: .36em .78em; border-radius: 999px; font: 700 .84em/1 'Cabinet Grotesk', sans-serif; color: #edf4fc;
+}
+
+/* Front Doors */
+.doors-layer {
+  position: absolute; inset: 0; transform: translateZ(calc(var(--cd) / 2));
+  transform-style: preserve-3d; pointer-events: none;
+}
+.door {
+  position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d;
+  transition: transform .75s cubic-bezier(.22, 1.28, .36, 1);
+  pointer-events: auto;
+}
+.door.left { left: 0; transform-origin: left center; }
+.door.right { right: 0; transform-origin: right center; }
+.box-wrap.closing .door { transition: transform .45s var(--ease); }
+.box-wrap.doors-open .door.left { transform: rotateY(-122deg); }
+.box-wrap.doors-open .door.right { transform: rotateY(122deg); }
+
+.door-front, .door-back {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border: 1px solid rgba(0,0,0,.22);
+}
+.door-front {
+  background-color: var(--c); background-image: var(--ribs); overflow: hidden;
+}
+.door.left .door-front { border-right: 2px solid rgba(0,0,0,.35); }
+.door.right .door-front { border-left: 1px solid rgba(0,0,0,.35); }
+.door-back { background-color: var(--cdark); transform: rotateY(180deg); }
+
+.door-label {
+  position: absolute; top: 10%; width: 200%;
+  font: 700 calc(var(--ch) * 0.28)/0.84 'Clash Display', sans-serif;
+  color: #fff; text-transform: uppercase; letter-spacing: -.02em;
+  pointer-events: none; padding-left: 6%;
+}
+.door.left .door-label { left: 0; }
+.door.right .door-label { left: -100%; }
+.door-tag {
+  position: absolute; right: 8%; bottom: 8%;
+  font: 800 calc(var(--ch) * 0.115)/1 'Cabinet Grotesk', sans-serif;
+  letter-spacing: .12em; color: rgba(255,255,255,.92); text-transform: uppercase;
+}
+.front-btn {
+  position: absolute; inset: 0; transform: translateZ(calc(var(--cd) / 2 + 2px));
+  background: transparent; border: none; cursor: pointer;
+}
+.front-btn:focus-visible { outline: 3px solid #ffd23f; outline-offset: -4px; }
+.box-wrap.doors-open .front-btn { pointer-events: none; }
+
+/* Bottom Pill */
+.pick-pill {
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 35;
+  background: rgba(255,255,255,.18); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.32); color: #fff;
+  padding: 7px 16px; border-radius: 999px;
+  font: 800 11px/1 'Cabinet Grotesk', sans-serif; letter-spacing: .14em;
+  pointer-events: none;
+}
+
+/* Built-in Simplified Portfolio PDF Reader Modal */
+.pdf-modal {
+  position: fixed; inset: 0; z-index: 200; background: rgba(6, 18, 34, .82);
+  backdrop-filter: blur(6px); display: none; flex-direction: column;
+}
+.pdf-modal.open { display: flex; }
+.pdf-bar {
+  background: #0d1f36; border-bottom: 1px solid rgba(255,255,255,.14);
+  padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.pdf-bar-title { font: 700 14px/1.2 'Clash Display', sans-serif; color: #fff; }
+.pdf-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pdf-select, .pdf-btn {
+  background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.24);
+  border-radius: 7px; padding: 6px 11px; font: 700 12px/1 'Cabinet Grotesk', sans-serif; cursor: pointer;
+}
+.pdf-select option { color: #111; }
+.pdf-btn.primary { background: #0f74e0; border-color: #3693f7; }
+.pdf-btn:hover { filter: brightness(1.12); }
+.pdf-viewport {
+  flex: 1; overflow-y: auto; padding: 20px 14px 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+}
+.pdf-page {
+  width: 100%; max-width: 780px; background: #fff; color: #1a2533;
+  border-radius: 6px; padding: 28px 30px; box-shadow: 0 12px 34px rgba(0,0,0,.38);
+  font: 400 14px/1.55 'Cabinet Grotesk', sans-serif;
+}
+.pdf-page h2 { font: 700 19px/1.2 'Clash Display', sans-serif; color: #0f2942; border-bottom: 2px solid #0f74e0; padding-bottom: 6px; margin-bottom: 12px; }
+.pdf-page h3 { font: 700 15px/1.25 'Cabinet Grotesk', sans-serif; color: #0f2942; margin: 12px 0 5px; }
+.pdf-page .pg-num { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+.pdf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 10px 0; }
+.pdf-kv { background: #f3f7fc; border: 1px solid #d9e4f1; border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+.pdf-kv b { display: block; font-size: 11px; text-transform: uppercase; color: #0f4c81; margin-bottom: 2px; }
+.simple-box {
+  background: #edf9f5; border-left: 4px solid #0f766e; padding: 10px 12px;
+  border-radius: 0 6px 6px 0; margin-top: 10px; font-size: 13.5px; color: #134e4a;
+}
+.pdf-narr {
+  background: #f8fafc; border-left: 4px solid #0f2942; padding: 10px 12px;
+  border-radius: 0 6px 6px 0; margin-top: 10px; font-size: 13px;
+}
+.pdf-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+.pdf-table th { background: #0f2942; color: #fff; text-align: left; padding: 7px 8px; }
+.pdf-table td { border: 1px solid #d9e4f1; padding: 7px 8px; vertical-align: top; }
+
+/* 07 / Phones (<=700px) */
+@media (max-width: 700px) {
+  :root { --pad-x: 14px; --nav-h: 88px; --rail-y: 18px; }
+  .nav {
+    grid-template-columns: 1fr 1fr; grid-template-rows: auto auto;
+    padding: 10px var(--pad-x) 6px; row-gap: 8px;
+  }
+  .logo-svg { width: 92px; }
+  .talk-link { font-size: 14px; }
+  .nav-links { grid-column: 1 / -1; gap: 18px; }
+  .nav-links button { font-size: 14px; }
+  .depot-line, .pick-pill { display: none; }
+  .door-label { font-size: calc(var(--ch) * 0.25); }
+  .pdf-page { padding: 18px 16px; }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main navigation">
+  <button class="logo-btn" onclick="requestContainer(0)" aria-label="Return to Portfolio container">
+    <svg class="logo-svg" viewBox="0 0 180 46" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="sumeet logo">
+      <text x="2" y="35" fill="#ffffff" font-family="'Clash Display', sans-serif" font-weight="700" font-size="36" letter-spacing="-1.5">sumeet</text>
+      <circle cx="164" cy="30" r="6" fill="#ffd23f"/>
+    </svg>
+  </button>
+  <div class="nav-links">
+    <button type="button" onclick="requestContainer(1)">Work</button>
+    <button type="button" onclick="requestContainer(2)">About</button>
+    <button type="button" onclick="requestContainer(3)">Process</button>
+    <button type="button" onclick="requestContainer(6)">Contact</button>
+  </div>
+  <a class="talk-link" href="mailto:sumeetrayagoudar@gmail.com?subject=Pharmacovigilance%20Fresher%20Opportunity">Let's Talk ↗</a>
+</nav>
+
+<main class="stage" id="stage">
+  <div class="depot-line" aria-hidden="true">SUMEET'S DEPOT · <span class="hl">7 CONTAINERS</span> · 2026</div>
+  <div class="backdrop-word" aria-hidden="true">PORTFOLIO</div>
+
+  <div class="rail" aria-hidden="true"></div>
+  <div class="crane open" id="crane" aria-hidden="true">
+    <div class="carriage"><span class="wheel"></span><span class="wheel"></span></div>
+    <div class="rod" id="rod"></div>
+    <div class="grip-head">
+      <div class="fingers" id="fingers">
+        <div class="finger left"><div class="f-arm"></div><div class="f-claw"></div></div>
+        <div class="finger right"><div class="f-arm"></div><div class="f-claw"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pile" id="pile"></div>
+  <div class="pick-pill" aria-hidden="true">PICK A CONTAINER ↓</div>
+</main>
+
+<!-- Embedded Simplified Portfolio PDF Reader Modal -->
+<div class="pdf-modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="Pharmacovigilance Portfolio PDF Reader">
+  <div class="pdf-bar">
+    <div class="pdf-bar-title">Sumeet_Rayagoudar_PV_Portfolio.pdf</div>
+    <div class="pdf-controls">
+      <select class="pdf-select" id="pdfJump" onchange="jumpPdfPage(this.value)" aria-label="Jump to portfolio page">
+        <option value="pg1">Page 1 — Overview &amp; Summary</option>
+        <option value="pg2">Page 2 — PV-PRAC-01 (Atorvastatin)</option>
+        <option value="pg3">Page 3 — PV-PRAC-02 (Lisinopril)</option>
+        <option value="pg4">Page 4 — PV-PRAC-03 (Compound-X SUSAR)</option>
+        <option value="pg5">Page 5 — Special Scenarios &amp; Coding</option>
+        <option value="pg6">Page 6 — Reconciliation &amp; Timelines</option>
+      </select>
+      <button type="button" class="pdf-btn primary" onclick="downloadPortfolioPDF()">Download .PDF ↓</button>
+      <button type="button" class="pdf-btn" onclick="closePdfModal()">Close ✕</button>
+    </div>
+  </div>
+  <div class="pdf-viewport" id="pdfViewport">
+    <article class="pdf-page" id="pg1">
+      <div class="pg-num">Page 1 of 6 · Executive Overview</div>
+      <h2>Pharmacovigilance Operational Portfolio</h2>
+      <p><strong>Sumeet Sanjay Rayagoudar</strong> · M.Pharm (Pharmacology), Rani Chennamma College of Pharmacy (RGUHS), Belagavi · sumeetrayagoudar@gmail.com</p>
+      <p style="margin-top:8px;">Simulated Individual Case Safety Reports (ICSRs), concept-level MedDRA and WHODrug coding records, CIOMS-style case narratives, SAE–EDC reconciliation checks, and regulatory clocks prepared for entry-level Drug Safety Associate readiness.</p>
+      <table class="pdf-table">
+        <thead><tr><th>Case ID</th><th>Drug &amp; Event</th><th>Seriousness</th><th>Expectedness</th><th>Causality</th><th>Clock</th></tr></thead>
+        <tbody>
+          <tr><td><b>PV-PRAC-01</b></td><td>Atorvastatin — Rhabdomyolysis</td><td>Serious (Hosp.)</td><td>Listed</td><td>Probable</td><td>15-Day EU / PSUR US</td></tr>
+          <tr><td><b>PV-PRAC-02</b></td><td>Lisinopril — Severe Dry Cough</td><td>Non-Serious</td><td>Listed</td><td>Probable</td><td>90-Day EU / PSUR</td></tr>
+          <tr><td><b>PV-PRAC-03</b></td><td>Compound-X — DILI (Hy's Law)</td><td>Serious (Hosp/IME)</td><td>Unexpected</td><td>Related</td><td>15-Day / 14-Day IN</td></tr>
+        </tbody>
+      </table>
+      <div class="simple-box"><strong>Simple Explanation:</strong> All cases are fictional training exercises built using real drug labels (SmPC) and ICH/CDSCO rules so any recruiter can verify how I triage, code, assess causality, and write crisp safety narratives without claiming paid Argus/ArisG licenses.</div>
+    </article>
+
+    <article class="pdf-page" id="pg2">
+      <div class="pg-num">Page 2 of 6 · Post-Marketing Spontaneous Report</div>
+      <h2>PV-PRAC-01: Atorvastatin 40 mg — Rhabdomyolysis</h2>
+      <div class="pdf-grid">
+        <div class="pdf-kv"><b>Validity &amp; Day 0</b>Valid (4/4 criteria) · Day 0: 24 Oct 2026</div>
+        <div class="pdf-kv"><b>Seriousness / Severity</b>Serious (3-day inpatient admission) · Severe</div>
+        <div class="pdf-kv"><b>MedDRA (Concept)</b>LLT/PT: Rhabdomyolysis · SOC: Musculoskeletal</div>
+        <div class="pdf-kv"><b>WHODrug &amp; Causality</b>Atorvastatin (C10AA) · WHO-UMC: Probable</div>
+      </div>
+      <div class="pdf-narr"><strong>CIOMS Narrative:</strong> Spontaneous physician report (Dr. R. Mehta, 24 Oct 2026) of a 54M (A.K.) on stable Metformin who started Atorvastatin 40 mg OD on 01 Oct 2026. On 22 Oct 2026 he developed severe myalgia, dark urine, and CK 14,500 U/L, diagnosed as rhabdomyolysis and hospitalized 3 days for IV hydration. Drug stopped permanently; full recovery 30 Oct 2026. Assessed as Serious, Listed, and Probable.</div>
+      <div class="simple-box"><strong>Simple Explanation:</strong> Why didn't I code "muscle pain" and "dark urine" separately? Because per MedDRA Points to Consider, once the doctor gives a confirmed diagnosis (Rhabdomyolysis), we code the diagnosis as the main event and write the symptoms/CK lab in the narrative.</div>
+    </article>
+
+    <article class="pdf-page" id="pg3">
+      <div class="pg-num">Page 3 of 6 · Severity vs. Seriousness Case</div>
+      <h2>PV-PRAC-02: Lisinopril 10 mg — Severe Dry Cough</h2>
+      <div class="pdf-grid">
+        <div class="pdf-kv"><b>Validity &amp; Day 0</b>Valid (4/4 criteria) · Day 0: 14 Nov 2026</div>
+        <div class="pdf-kv"><b>Seriousness / Severity</b>Non-Serious (0/6 ICH E2A criteria) · Severe</div>
+        <div class="pdf-kv"><b>MedDRA (Concept)</b>LLT: Dry cough → PT: Cough · SOC: Respiratory</div>
+        <div class="pdf-kv"><b>WHODrug &amp; Causality</b>Lisinopril (C09AA) · WHO-UMC: Probable</div>
+      </div>
+      <div class="pdf-narr"><strong>CIOMS Narrative:</strong> Spontaneous pharmacist report (14 Nov 2026) of a 46F (P.S.) who developed severe sleep-disrupting dry cough 15 days after starting Lisinopril 10 mg OD. No dyspnea or hospitalization. Switched to Losartan 50 mg OD on 02 Nov 2026; resolved in 10 days. Assessed as Non-Serious despite severe intensity, Listed, and Probable.</div>
+      <div class="simple-box"><strong>Simple Explanation:</strong> Even though the cough felt "severe" to the patient, it did NOT cause death, hospitalization, disability, or any of the 6 ICH E2A outcomes—so in PV it stays strictly <b>Non-Serious</b>.</div>
+    </article>
+
+    <article class="pdf-page" id="pg4">
+      <div class="pg-num">Page 4 of 6 · Clinical Trial SUSAR (Hy's Law)</div>
+      <h2>PV-PRAC-03: Compound-X — Drug-Induced Liver Injury</h2>
+      <div class="pdf-grid">
+        <div class="pdf-kv"><b>Report Type &amp; Day 0</b>Phase III Clinical Trial SAE · Day 0: 18 Nov 2026</div>
+        <div class="pdf-kv"><b>Seriousness / Expected</b>Serious (Hospitalization + IME) · Unexpected (IB v3.0)</div>
+        <div class="pdf-kv"><b>MedDRA (Concept)</b>LLT/PT: Drug-induced liver injury · SOC: Hepatobiliary</div>
+        <div class="pdf-kv"><b>Regulatory Clocks</b>ICH: 15 Days · India NDCT 2019: 24h site / 14-day due analysis</div>
+      </div>
+      <div class="pdf-narr"><strong>CIOMS Narrative:</strong> Phase III investigator report (18 Nov 2026) of Subject CT-042 (39F, normal baseline LFTs) who developed jaundice 28 days after starting oral Compound-X (ALT 620 U/L, AST 510 U/L, total bilirubin 4.8 mg/dL; viral hepatitis A/B/C/E negative; normal ultrasound). Hospitalized for DILI; drug stopped permanently; LFTs normalized over 3 weeks. Qualifies as a SUSAR.</div>
+      <div class="simple-box"><strong>Simple Explanation:</strong> Because DILI is Serious, Related, and NOT listed in the Investigator's Brochure, it becomes a <b>SUSAR</b>. High ALT/AST (&gt;3× normal) plus high bilirubin (&gt;2× normal) also flags <b>Hy's Law</b>—a major liver toxicity warning.</div>
+    </article>
+
+    <article class="pdf-page" id="pg5">
+      <div class="pg-num">Page 5 of 6 · Special Scenarios &amp; Coding Record</div>
+      <h2>Special Scenarios &amp; Consolidated Coding</h2>
+      <table class="pdf-table">
+        <thead><tr><th>Scenario</th><th>Drug &amp; Event</th><th>MedDRA Concept</th><th>Operational Rule</th></tr></thead>
+        <tbody>
+          <tr><td><b>DDI + Pregnancy</b></td><td>Rifampicin + OC → Unintended pregnancy</td><td>Drug interaction; Unintended pregnancy</td><td>Type F failure (CYP3A4 induction); track prospectively until delivery.</td></tr>
+          <tr><td><b>PubMed Literature</b></td><td>Lamotrigine → Stevens-Johnson syndrome</td><td>Stevens-Johnson syndrome (EMA IME)</td><td>Day 0 = Literature awareness date, NOT journal publication date.</td></tr>
+          <tr><td><b>Pediatric Overdose</b></td><td>Metformin 5,000 mg → Lactic acidosis</td><td>Lactic acidosis; Accidental overdose</td><td>Code BOTH the special scenario AND the resulting clinical AE.</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="pdf-page" id="pg6">
+      <div class="pg-num">Page 6 of 6 · Reconciliation &amp; Timelines</div>
+      <h2>SAE–EDC Reconciliation &amp; Regulatory Clocks</h2>
+      <table class="pdf-table">
+        <thead><tr><th>Subject</th><th>Field</th><th>Safety DB</th><th>Clinical EDC</th><th>Resolution</th></tr></thead>
+        <tbody>
+          <tr><td><b>CT-042</b></td><td>SAE Onset Date</td><td>17 Nov 2026</td><td>18 Nov 2026</td><td>Query raised; EDC updated from awareness date to true onset date.</td></tr>
+          <tr><td><b>CT-042</b></td><td>IMP Action</td><td>Withdrawn</td><td>Interrupted</td><td>Confirmed permanent stop in source notes; EDC aligned before DB lock.</td></tr>
+        </tbody>
+      </table>
+      <h3>Key Reporting Clocks Applied</h3>
+      <p><b>ICH E2A:</b> 7 calendar days (Fatal/Life-threatening SUSAR + 8-day follow-up) · 15 calendar days (other SUSARs).<br><b>EU GVP Module VI:</b> 15 days (all valid serious ICSRs) · 90 days (non-serious EEA ICSRs).<br><b>India NDCT Rules 2019:</b> 24 hours (Investigator to Sponsor/EC/CDSCO) · 14 calendar days (Sponsor due analysis).</p>
+    </article>
+  </div>
+</div>
+
+<script>
+// Paste your own hosted PDF link here later if you want Download/Open to use an external file:
+const CUSTOM_PDF_URL = "";
+
+const CONTAINERS = [
+  {
+    id: 0, color: "#e5322d", dark: "#a91f1b", accentLight: "#ff7a75",
+    label: ["PORT", "FOLIO"], tag: "SUMEET", aria: "Open Portfolio introduction container",
+    desk: { x: .48, y: .66, rx: -14, ry: -24, rz: 6 },
+    mob:  { x: .50, y: .64, rx: -12, ry: -18, rz: 5 },
+    html: `
+      <div class="kicker">01 / HELLO</div>
+      <h2 class="inner-h" tabindex="-1">Hi, I'm <em>Sumeet.</em></h2>
+      <p class="inner-p">M.Pharm (Pharmacology) graduate focused on Pharmacovigilance &amp; Drug Safety. Every container in this depot holds a piece of my ICSR case work, coding records, and credentials.</p>`
+  },
+  {
+    id: 1, color: "#f26a1f", dark: "#b84a10", accentLight: "#ff9b5e",
+    label: ["THE", "WORK"], tag: "02", aria: "Open Selected Pharmacovigilance Work container",
+    desk: { x: .13, y: .86, rx: -16, ry: 28, rz: 16 },
+    mob:  { x: .17, y: .91, rx: -14, ry: 22, rz: 12 },
+    html: `
+      <div class="kicker">02 / SELECTED WORK</div>
+      <h2 class="inner-h" tabindex="-1">The <em>work.</em></h2>
+      <ul class="work-list">
+        <li><button type="button" onclick="openPdfModal('pg2')"><span><strong>PV-PRAC-01</strong> · <span class="work-sub">Atorvastatin Rhabdomyolysis</span></span><span>Open ↗</span></button></li>
+        <li><button type="button" onclick="openPdfModal('pg3')"><span><strong>PV-PRAC-02</strong> · <span class="work-sub">Lisinopril Dry Cough (Non-Serious)</span></span><span>Open ↗</span></button></li>
+        <li><button type="button" onclick="openPdfModal('pg4')"><span><strong>PV-PRAC-03</strong> · <span class="work-sub">Compound-X DILI (Hy's Law SUSAR)</span></span><span>Open ↗</span></button></li>
+      </ul>
+      <div class="work-actions">
+        <button type="button" class="cta-pill" onclick="openPdfModal('pg1')">Open Full Portfolio PDF</button>
+        <button type="button" class="cta-pill secondary" onclick="downloadPortfolioPDF()">Download .PDF ↓</button>
+      </div>`
+  },
+  {
+    id: 2, color: "#1d55d8", dark: "#123a9c", accentLight: "#79a8ff",
+    label: ["ABOUT", "ME"], tag: "03", aria: "Open About Sumeet container",
+    desk: { x: .36, y: .90, rx: -12, ry: -20, rz: -10 },
+    mob:  { x: .50, y: .93, rx: -10, ry: -16, rz: -8 },
+    html: `
+      <div class="kicker">03 / ABOUT ME</div>
+      <h2 class="inner-h" tabindex="-1">A little about <em>me.</em></h2>
+      <p class="inner-p">M.Pharm in Pharmacology (RGUHS, Belagavi) with 4 peer-reviewed publications, 1st Prize at the 2026 Drug Discovery &amp; PV Conference, 74th IPC poster presentation, 150 hrs GMP/SOP/GDP training, and Regulatory Affairs certification.</p>`
+  },
+  {
+    id: 3, color: "#f6b919", dark: "#c08a0a", accentLight: "#ffd65c",
+    label: ["PRO", "CESS"], tag: "04", aria: "Open Case Processing workflow container",
+    desk: { x: .60, y: .88, rx: -14, ry: 24, rz: 12 },
+    mob:  { x: .84, y: .90, rx: -12, ry: 18, rz: 10 },
+    html: `
+      <div class="kicker">04 / PROCESS</div>
+      <h2 class="inner-h" tabindex="-1">How I <em>process.</em></h2>
+      <ul class="proc-list">
+        <li><span><strong>01 Triage</strong> · Verify 4 criteria, lock Day 0 &amp; check duplicates</span></li>
+        <li><span><strong>02 Assess &amp; Code</strong> · ICH E2A seriousness, RSI, MedDRA &amp; WHO-UMC</span></li>
+        <li><span><strong>03 Write &amp; QC</strong> · CIOMS narrative, reconciliation &amp; clock compliance</span></li>
+      </ul>`
+  },
+  {
+    id: 4, color: "#97a1ad", dark: "#6c7682", accentLight: "#d0d9e3",
+    label: ["TOOL", "KIT"], tag: "05", aria: "Open Pharmacovigilance Toolkit container",
+    desk: { x: .86, y: .86, rx: -16, ry: -30, rz: -14 },
+    mob:  { x: .20, y: .77, rx: -14, ry: -22, rz: -10 },
+    html: `
+      <div class="kicker">05 / TOOLKIT</div>
+      <h2 class="inner-h" tabindex="-1">What's in the <em>box.</em></h2>
+      <div class="chips">
+        <span class="chip">ICH E2A / E2D</span><span class="chip">MedDRA Concepts</span>
+        <span class="chip">WHODrug / ATC</span><span class="chip">WHO-UMC</span>
+        <span class="chip">VigiAccess</span><span class="chip">FDA AEMS</span>
+        <span class="chip">Excel</span><span class="chip">GraphPad Prism</span>
+      </div>`
+  },
+  {
+    id: 5, color: "#e5322d", dark: "#a91f1b", accentLight: "#ff7a75",
+    label: ["WHAT", "I DO"], tag: "06", aria: "Open What I Do container",
+    desk: { x: .25, y: .68, rx: -14, ry: 30, rz: -12 },
+    mob:  { x: .52, y: .79, rx: -12, ry: 20, rz: -9 },
+    html: `
+      <div class="kicker">06 / WHAT I DO</div>
+      <h2 class="inner-h" tabindex="-1">What I <em>do.</em></h2>
+      <div class="chips">
+        <span class="chip">ICSR Triage</span><span class="chip">Seriousness vs. Severity</span>
+        <span class="chip">CIOMS Narratives</span><span class="chip">Literature Screening</span>
+        <span class="chip">SAE–EDC Reconciliation</span><span class="chip">Quality Control</span>
+      </div>`
+  },
+  {
+    id: 6, color: "#2546b8", dark: "#172f80", accentLight: "#82a4ff",
+    label: ["SAY", "HELLO"], tag: "07", aria: "Open Contact Sumeet container",
+    desk: { x: .73, y: .68, rx: -14, ry: -26, rz: 16 },
+    mob:  { x: .82, y: .76, rx: -12, ry: -20, rz: 12 },
+    html: `
+      <div class="kicker">07 / SAY HELLO</div>
+      <h2 class="inner-h" tabindex="-1">Hiring for <em>PV?</em></h2>
+      <p class="inner-p">Immediate joiner open to entry-level Drug Safety &amp; Pharmacovigilance roles across Pune, Mumbai, Bengaluru, and Hyderabad.</p>
+      <div class="work-actions">
+        <a class="cta-pill" href="mailto:sumeetrayagoudar@gmail.com?subject=Pharmacovigilance%20Opportunity%20-%20Sumeet%20Rayagoudar">sumeetrayagoudar@gmail.com ↗</a>
+        <button type="button" class="cta-pill secondary" onclick="downloadPortfolioPDF()">Portfolio PDF ↓</button>
+      </div>`
+  }
+];
+
+const stage = document.getElementById('stage');
+const pileEl = document.getElementById('pile');
+const craneEl = document.getElementById('crane');
+const rodEl = document.getElementById('rod');
+const fingersEl = document.getElementById('fingers');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const wait = ms => new Promise(r => setTimeout(r, reducedMotion ? 0 : ms));
+let boxes = [], heldId = null, busy = false, queuedId = null;
+
+function dims() {
+  const sw = stage.clientWidth, sh = stage.clientHeight, mob = sw <= 700;
+  const w = mob ? Math.min(170, sw * 0.38) : Math.max(200, Math.min(310, sw * 0.20));
+  const h = mob ? w * 0.60 : w * 0.43;
+  const d = mob ? w * 0.56 : w * 0.40;
+  const grow = mob ? 2.15 : 1.95;
+  const gw = Math.min(w * grow, sw - (mob ? 32 : 120));
+  const gh = h * (gw / w);
+  const gd = d * (gw / w);
+  return { sw, sh, mob, w, h, d, gw, gh, gd };
+}
+
+function pilePos(cfg, m) {
+  const p = m.mob ? cfg.mob : cfg.desk;
+  return { x: p.x * m.sw, y: p.y * m.sh, rx: p.rx, ry: p.ry, rz: p.rz };
+}
+
+function setBoxTransform(el, x, y, rx, ry, rz, w, h, d) {
+  el.style.setProperty('--cw', `${w}px`);
+  el.style.setProperty('--ch', `${h}px`);
+  el.style.setProperty('--cd', `${d}px`);
+  el.style.transform = `translate3d(${x - w/2}px, ${y - h/2}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+}
+
+function setCrane(x, targetTopY, spanW, rodMs = 560, moveMs = 750) {
+  craneEl.style.transitionDuration = `${reducedMotion ? 0 : moveMs}ms`;
+  rodEl.style.transitionDuration = `${reducedMotion ? 0 : rodMs}ms`;
+  craneEl.style.left = `${x}px`;
+  const railY = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-y')) || 26;
+  const rodLen = Math.max(18, targetTopY - railY - 58);
+  rodEl.style.height = `${rodLen}px`;
+  fingersEl.style.setProperty('--span', `${spanW * 1.06}px`);
+}
+
+function buildPile() {
+  pileEl.innerHTML = '';
+  boxes = CONTAINERS.map(cfg => {
+    const wrap = document.createElement('div');
+    wrap.className = 'box-wrap in-pile';
+    wrap.dataset.id = cfg.id;
+    wrap.style.setProperty('--c', cfg.color);
+    wrap.style.setProperty('--cdark', cfg.dark);
+    wrap.style.setProperty('--accent-light', cfg.accentLight);
+    wrap.innerHTML = `
+      <div class="box-lift">
+        <div class="box">
+          <div class="face back"></div>
+          <div class="face top"></div>
+          <div class="face bottom"></div>
+          <div class="face side-l"></div>
+          <div class="face side-r"></div>
+          <div class="interior" inert><div class="inner-content">${cfg.html}</div></div>
+          <div class="doors-layer">
+            <div class="door left"><div class="door-front"><div class="door-label">${cfg.label[0]}<br>${cfg.label[1]}</div></div><div class="door-back"></div></div>
+            <div class="door right"><div class="door-front"><div class="door-label">${cfg.label[0]}<br>${cfg.label[1]}</div><div class="door-tag">${cfg.tag}</div></div><div class="door-back"></div></div>
+          </div>
+          <button type="button" class="front-btn" aria-label="${cfg.aria}"></button>
+        </div>
+      </div>`;
+    wrap.querySelector('.front-btn').addEventListener('click', () => requestContainer(cfg.id));
+    pileEl.appendChild(wrap);
+    return wrap;
+  });
+  layoutAll();
+}
+
+function layoutAll() {
+  const m = dims();
+  CONTAINERS.forEach((cfg, i) => {
+    const el = boxes[i];
+    if (heldId === cfg.id) {
+      const topY = m.mob ? m.sh * 0.34 : m.sh * 0.33;
+      el.style.zIndex = 50;
+      setBoxTransform(el, m.sw / 2, topY, -7, -11, 0, m.gw, m.gh, m.gd);
+      setCrane(m.sw / 2, topY - m.gh / 2, m.gw, 0, 0);
+    } else {
+      const p = pilePos(cfg, m);
+      el.style.zIndex = Math.round(p.y);
+      setBoxTransform(el, p.x, p.y, p.rx, p.ry, p.rz, m.w, m.h, m.d);
+    }
+  });
+}
+
+function requestContainer(id) {
+  if (id === heldId && !busy) return;
+  if (busy) { queuedId = id; return; }
+  runPickSequence(id);
+}
+
+async function runPickSequence(id) {
+  busy = true;
+  const m = dims();
+
+  // 1. Put back currently held container
+  if (heldId !== null) {
+    const prevEl = boxes[heldId];
+    const prevCfg = CONTAINERS[heldId];
+    const pp = pilePos(prevCfg, m);
+    prevEl.querySelector('.interior').setAttribute('inert', '');
+    prevEl.classList.add('closing');
+    prevEl.classList.remove('doors-open');
+    await wait(450);
+    prevEl.classList.remove('closing', 'lifting');
+    setBoxTransform(prevEl, pp.x, pp.y, pp.rx, pp.ry, pp.rz, m.w, m.h, m.d);
+    setCrane(pp.x, pp.y - m.h / 2, m.w, 850, 850);
+    await wait(850);
+    prevEl.style.zIndex = Math.round(pp.y);
+    prevEl.classList.add('in-pile');
+    craneEl.classList.add('open');
+    await wait(240);
+    heldId = null;
+  }
+
+  // 2. Travel to chosen container with fingers open
+  const nextEl = boxes[id];
+  const nextCfg = CONTAINERS[id];
+  const np = pilePos(nextCfg, m);
+  craneEl.classList.add('open');
+  setCrane(np.x, Math.max(90, np.y - m.h - 40), m.w, 500, 750);
+  await wait(750);
+
+  // 3. Drop down onto container
+  setCrane(np.x, np.y - m.h / 2, m.w, 560, 200);
+  await wait(560);
+
+  // 4. Close fingers to grip
+  craneEl.classList.remove('open');
+  await wait(240);
+
+  // 5. Lift to top centre, straighten & grow true dimensions
+  const topY = m.mob ? m.sh * 0.34 : m.sh * 0.33;
+  nextEl.classList.remove('in-pile');
+  nextEl.classList.add('lifting');
+  nextEl.style.zIndex = 50;
+  setBoxTransform(nextEl, m.sw / 2, topY, -7, -11, 0, m.gw, m.gh, m.gd);
+  setCrane(m.sw / 2, topY - m.gh / 2, m.gw, 950, 950);
+  await wait(950);
+
+  // 6. Swing doors open & reveal interior
+  heldId = id;
+  nextEl.classList.add('doors-open');
+  const interior = nextEl.querySelector('.interior');
+  interior.removeAttribute('inert');
+  await wait(750);
+
+  // 7. Move keyboard focus to heading
+  const heading = nextEl.querySelector('.inner-h');
+  if (heading) heading.focus({ preventScroll: true });
+
+  busy = false;
+  if (queuedId !== null && queuedId !== heldId) {
+    const q = queuedId; queuedId = null;
+    runPickSequence(q);
+  } else {
+    queuedId = null;
+  }
+}
+
+/* PDF Reader & Real .PDF Export */
+function openPdfModal(pageId) {
+  if (CUSTOM_PDF_URL) { window.open(CUSTOM_PDF_URL, '_blank', 'noopener'); return; }
+  document.getElementById('pdfModal').classList.add('open');
+  if (pageId) {
+    document.getElementById('pdfJump').value = pageId;
+    jumpPdfPage(pageId);
+  }
+}
+function closePdfModal() { document.getElementById('pdfModal').classList.remove('open'); }
+function jumpPdfPage(pageId) {
+  const el = document.getElementById(pageId);
+  if (el) el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+}
+function downloadPortfolioPDF() {
+  if (CUSTOM_PDF_URL) { window.open(CUSTOM_PDF_URL, '_blank', 'noopener'); return; }
+  if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pages = document.querySelectorAll('.pdf-page');
+  pages.forEach((pg, idx) => {
+    if (idx > 0) pdf.addPage();
+    let y = 50;
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(14); pdf.setTextColor(15, 41, 66);
+    const title = pg.querySelector('h2')?.innerText || 'Pharmacovigilance Portfolio';
+    pdf.text(title, 42, y); y += 22;
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.setTextColor(35, 45, 60);
+    const lines = pdf.splitTextToSize(pg.innerText.replace(title, '').trim(), 510);
+    lines.forEach(line => {
+      if (y > 780) { pdf.addPage(); y = 50; }
+      pdf.text(line, 42, y); y += 14;
+    });
+  });
+  pdf.save('Sumeet_Rayagoudar_PV_Portfolio.pdf');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('pdfModal').classList.contains('open')) closePdfModal();
+    else requestContainer(0);
+  }
+});
+window.addEventListener('resize', () => { if (!busy) layoutAll(); });
+
+buildPile();
+setTimeout(() => requestContainer(0), reducedMotion ? 0 : 500);
+</script>
+</body>
+</html>
